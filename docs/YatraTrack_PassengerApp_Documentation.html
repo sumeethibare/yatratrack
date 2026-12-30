@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YatraTrack Passenger App - Full Implementation Documentation (Steps 1-14)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-color: #4F46E5;
+      --primary-light: #EEF2FF;
+      --text-color: #1F2937;
+      --text-muted: #4B5563;
+      --bg-color: #FFFFFF;
+      --card-bg: #F9FAFB;
+      --border-color: #E5E7EB;
+      --code-bg: #F3F4F6;
+      --code-color: #D97706;
+      --success-bg: #ECFDF5;
+      --success-border: #10B981;
+      --success-text: #047857;
+      --accent-color: #EF4444;
+      --font-sans: 'Inter', sans-serif;
+      --font-title: 'Outfit', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      color: var(--text-color);
+      background-color: var(--bg-color);
+      line-height: 1.6;
+      margin: 0;
+      padding: 0;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 40px 20px;
+    }
+
+    header {
+      border-bottom: 2px solid var(--border-color);
+      padding-bottom: 20px;
+      margin-bottom: 40px;
+    }
+
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .logo-icon {
+      background: linear-gradient(135deg, #4F46E5, #3B82F6);
+      width: 40px;
+      height: 40px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 800;
+      font-family: var(--font-title);
+      font-size: 24px;
+    }
+
+    .logo-text {
+      font-family: var(--font-title);
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary-color);
+      margin: 0;
+    }
+
+    h1 {
+      font-family: var(--font-title);
+      font-size: 38px;
+      font-weight: 800;
+      color: #111827;
+      margin: 0 0 10px 0;
+      letter-spacing: -0.02em;
+    }
+
+    .meta-subtitle {
+      font-size: 16px;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    h2 {
+      font-family: var(--font-title);
+      font-size: 24px;
+      font-weight: 700;
+      color: #111827;
+      margin-top: 40px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 8px;
+      page-break-after: avoid;
+    }
+
+    h3 {
+      font-family: var(--font-title);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--primary-color);
+      margin-top: 30px;
+      margin-bottom: 12px;
+      page-break-after: avoid;
+    }
+
+    p {
+      margin-top: 0;
+      margin-bottom: 16px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-top: 0;
+      margin-bottom: 16px;
+      padding-left: 24px;
+    }
+
+    li {
+      margin-bottom: 8px;
+    }
+
+    code {
+      font-family: var(--font-mono);
+      font-size: 0.9em;
+      background-color: var(--code-bg);
+      color: var(--code-color);
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+
+    pre {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 16px;
+      overflow-x: auto;
+      margin-top: 12px;
+      margin-bottom: 20px;
+      page-break-inside: avoid;
+    }
+
+    pre code {
+      background-color: transparent;
+      color: var(--text-color);
+      padding: 0;
+      font-size: 0.85em;
+    }
+
+    .step-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 30px;
+      page-break-inside: avoid;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .step-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      border-bottom: 1px dashed var(--border-color);
+      padding-bottom: 12px;
+    }
+
+    .step-number {
+      font-family: var(--font-title);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary-color);
+      background-color: var(--primary-light);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    .step-title {
+      font-family: var(--font-title);
+      font-size: 20px;
+      font-weight: 700;
+      color: #111827;
+      margin: 0;
+    }
+
+    .badge-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge-primary {
+      background-color: var(--primary-light);
+      color: var(--primary-color);
+    }
+
+    .badge-success {
+      background-color: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-border);
+    }
+
+    .info-callout {
+      background-color: var(--primary-light);
+      border-left: 4px solid var(--primary-color);
+      padding: 16px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 20px;
+      page-break-inside: avoid;
+    }
+
+    .info-callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    .important-callout {
+      background-color: #FEF2F2;
+      border-left: 4px solid var(--accent-color);
+      padding: 16px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 20px;
+      page-break-inside: avoid;
+    }
+
+    .important-callout p:last-child {
+      margin-bottom: 0;
+    }
+
+    .diagram-container {
+      text-align: center;
+      margin: 30px 0;
+      padding: 20px;
+      border: 1px solid var(--border-color);
+      background-color: var(--card-bg);
+      border-radius: 12px;
+      page-break-inside: avoid;
+    }
+
+    .diagram-container svg {
+      max-width: 100%;
+      height: auto;
+    }
+
+    footer {
+      border-top: 1px solid var(--border-color);
+      padding-top: 20px;
+      margin-top: 60px;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    @media print {
+      body {
+        font-size: 12pt;
+      }
+      .container {
+        padding: 0;
+        max-width: 100%;
+      }
+      pre {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+      }
+      .step-card {
+        box-shadow: none;
+        border-color: #CCCCCC;
+      }
+      footer {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <div class="logo-container">
+        <div class="logo-icon">Y</div>
+        <div class="logo-text">YatraTrack</div>
+      </div>
+      <h1>Passenger Mobile Application</h1>
+      <p class="meta-subtitle">Comprehensive Technical Development Report (Steps 1 to 14) • Date: July 19, 2026</p>
+    </header>
+
+    <div class="info-callout">
+      <p><strong>Note on PDF Export:</strong> This documentation has been prepared as an executive print-friendly HTML document. To save this as a high-quality vector PDF, open this file in any web browser, press <strong>Ctrl + P</strong> (Windows) or <strong>Cmd + P</strong> (Mac), set the destination to <strong>"Save as PDF"</strong>, ensure <strong>"Background graphics"</strong> is enabled, and click save.</p>
+    </div>
+
+    <h2>1. Executive Architecture Summary</h2>
+    <p>The YatraTrack Passenger Mobile Application is built on <strong>React Native</strong> using the <strong>Expo Managed Workflow (SDK 54)</strong> and <strong>Expo Router (v6)</strong>. It is designed specifically for public transit passengers to search bus databases, locate stop sequences, manage authenticated profile catalogs, bookmark favorite routes/stops, access offline timetable caches, and track service alerts. The system interfaces dynamically with a remote <strong>Supabase</strong> server utilizing strict Row Level Security (RLS) constraints for secure data sandbox integrity.</p>
+
+    <h2>2. Implementation Walkthrough (Steps 1–14)</h2>
+
+    <!-- Step 1 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 1: Project Initialization & Settings</h3>
+        <span class="step-number">Step 01</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">Expo SDK 54</span>
+        <span class="badge badge-primary">TypeScript</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Initialized the main passenger application utilizing React Native and TypeScript in strict compilation mode. Set up a clean, scalable workspace hierarchy: <code>app/</code> for route screens, <code>src/components/</code> for UI items, <code>src/services/</code> for database queries, <code>src/context/</code> for auth states, and <code>src/types/</code> for data models. Configured basic dependencies including navigation and vector icons.</p>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 2: Bottom-Tab Navigation & Core Views</h3>
+        <span class="step-number">Step 02</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">Expo Router</span>
+        <span class="badge badge-primary">StyleSheet</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Created the bottom-tab navigation hierarchy inside <code>app/(tabs)/_layout.tsx</code>. Handled dynamic tab transitions, top border outlines, active color filters, and keyboard auto-hide scripts. Implemented structural screens for the 5 root sections: Home, Search, Routes, Saved, and Profile. Rebuilt the main Dashboard UI (Home) with a branded header, search quick-access cards, and navigation grids.</p>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 3: Local Bus Search Engine</h3>
+        <span class="step-number">Step 03</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">Client-side Search</span>
+        <span class="badge badge-primary">Mock Dataset</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Developed a responsive local bus search dashboard. Added input clearing, input validation, and search state management. Integrated a structured Karnataka state transit dataset (Bengaluru ➔ Mysuru, Mangaluru ➔ Udupi, etc.). Rendered listings via custom <code>SearchResultCard</code> layouts with status highlights.</p>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 4: Route Catalogs & Bus Details Screen</h3>
+        <span class="step-number">Step 04</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">Dynamic Stacks</span>
+        <span class="badge badge-primary">UI Timelines</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Implemented the Routes catalog screen (listing active lines) and registered dynamic stack screen <code>app/bus/[id].tsx</code> to display details views. Crafted a vertical timeline UI showing stop progressions, highlighting Origin (Indigo) and Destination (Red) anchors, and intermediate stops. Structured fallback screens to handle missing IDs by routing passengers back to search.</p>
+    </div>
+
+    <!-- Step 5 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 5: Supabase Setup & Catalog Migrations</h3>
+        <span class="step-number">Step 05</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">Supabase Database</span>
+        <span class="badge badge-primary">Row Level Security</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Linked the app to the remote Supabase database instance. Executed SQL migrations to create <code>routes</code>, <code>stops</code>, <code>route_stops</code>, <code>buses</code>, and <code>bus_route_assignments</code> tables. Set up database permissions: enabled Row Level Security (RLS) on all tables, granted public read access (<code>SELECT</code>) to anonymous/authenticated roles on active rows, and fully revoked client-side write access to prevent tampering. Compiled types into <code>src/types/database.types.ts</code>.</p>
+    </div>
+
+    <!-- Step 6 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 6: Supabase Client & Dynamic Queries</h3>
+        <span class="step-number">Step 06</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">Supabase API</span>
+        <span class="badge badge-primary">Polyfills</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Configured the Supabase client wrapper with URL polyfills for React Native compatibility. Replaced mock data sources with the dynamic <code>catalogService.ts</code> query library. Updated the Search, Routes, and Bus details screens to pull live SQL data, implementing loading skeletons, empty state containers, and network error retry triggers.</p>
+    </div>
+
+    <!-- Step 7 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 7: User Sessions & Profiles Auth</h3>
+        <span class="step-number">Step 07</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">AsyncStorage Session</span>
+        <span class="badge badge-primary">Auth Context</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Installed <code>AsyncStorage</code> and integrated it with Supabase Auth to enable persistent login sessions across app relaunches. Coded the global <code>AuthContext</code> provider exposing credentials checking, login, signup, and logout actions. Configured the <code>profiles</code> table (linked to auth records, secured by RLS owner checks) with lazy profile insertion. Developed form validation views and user metadata updating interfaces.</p>
+    </div>
+
+    <!-- Step 8 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 8: Passenger Bookmarks & Favourites</h3>
+        <span class="step-number">Step 08</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">Bookmark CRUD</span>
+        <span class="badge badge-primary">Guest Redirection</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Applied migrations for <code>favorite_routes</code> and <code>favorite_stops</code> tables (secured by RLS user-ownership checks). Designed Route details stack screens and stop-specific timeline bookmarks. Set up a guest redirection flow that routes unsigned users to the Profile tab. Updated the Saved tab to display active bookmark counts and sync item removals.</p>
+    </div>
+
+    <!-- Step 9 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 9: Geographic Stop Route Maps</h3>
+        <span class="step-number">Step 09</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">react-native-maps</span>
+        <span class="badge badge-primary">Geospatial Filters</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Created the reusable <code>RouteMap.tsx</code> component using <code>react-native-maps</code>. Programmed coordinates checkers to filter out zero-value coordinates. Set up marker arrays displaying sequenced indexes (1, 2, 3...) using branded maps styling. Coded bounds recalculations (<code>fitToCoordinates</code>) executing on layout assembly.</p>
+    </div>
+
+    <!-- Step 10 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 10: Online Timetables & Schedules</h3>
+        <span class="step-number">Step 10</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">Schedules Table</span>
+        <span class="badge badge-primary">Weekday Parsing</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Applied migrations for the <code>schedules</code> table, linking vehicles to active lines, departure offsets, platform numbers, and operating days. Coded <code>scheduleService.ts</code> to fetch timetables sorted chronologically. Rebuilt route and bus details screens to display timetables using a custom <code>BusScheduleList</code> with AM/PM time formatting and next-day offsets.</p>
+    </div>
+
+    <!-- Step 11 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 11: Offline Timetable Cache</h3>
+        <span class="step-number">Step 11</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">Cache-first Lifecycle</span>
+        <span class="badge badge-primary">AsyncStorage Cache</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Designed the <code>timetableCache.ts</code> system using versioned storage keys (`@yatratrack/timetable:v1`). Coded validation checks to verify cache payloads. Created the Offline Timetable screen (<code>app/timetable.tsx</code>) loading cached schedules instantly, syncing updates in the background, and displaying status banners (*Online • Synced*, *Saved timetable • Cached*, or *Updating...*).</p>
+    </div>
+
+    <!-- Step 12 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 12: In-App Service Alerts</h3>
+        <span class="step-number">Step 12</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">Alerts Schema</span>
+        <span class="badge badge-primary">Severity Cards</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Created the <code>service_alerts</code> table on Supabase (RLS limited to active items in their validity window). Set up alerts count checking and fetching services. Integrated an alerts count badge on the header's notification bell. Created the Alerts screen (<code>app/alerts.tsx</code>) rendering severity-coded cards (critical, warning, info), pull-to-refresh feeds, and empty states.</p>
+    </div>
+
+    <!-- Step 13 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 13: EAS Android Development Build</h3>
+        <span class="step-number">Step 13</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">EAS CLI</span>
+        <span class="badge badge-primary">Android APK Build</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Linked the project to EAS Project ID <code>8451bfb3-f2ed-4c8f-9f5b-ad9f3daa6578</code> owned by <code>yatratrack</code>. Configured the <code>development</code> build profile inside <code>eas.json</code> with <code>developmentClient: true</code>, <code>distribution: internal</code>, and set Android output to APK (<code>"buildType": "apk"</code>) to support local testing without Expo Go constraints.</p>
+    </div>
+
+    <!-- Step 14 -->
+    <div class="step-card">
+      <div class="step-header">
+        <h3 class="step-title">Step 14: Google Maps Configuration</h3>
+        <span class="step-number">Step 14</span>
+      </div>
+      <div class="badge-group">
+        <span class="badge badge-primary">Dynamic Config</span>
+        <span class="badge badge-primary">Local Plugin</span>
+        <span class="badge badge-success">Completed</span>
+      </div>
+      <p>Configured native Google Maps for EAS Android builds. Created the dynamic app config <code>app.config.js</code> to read <code>GOOGLE_MAPS_API_KEY</code> from the environment. Created a local config plugin <code>plugins/react-native-maps-plugin.js</code> to map this key during remote EAS prebuild. Updated <code>RouteMap.tsx</code> to use the native Google Maps provider (<code>PROVIDER_GOOGLE</code>).</p>
+    </div>
+
+    <h2>3. Database Entity Relationship Diagram</h2>
+    <div class="diagram-container">
+      <svg width="600" height="420" viewBox="0 0 600 420" xmlns="http://www.w3.org/2000/svg">
+        <!-- Background Grid Style -->
+        <rect width="600" height="420" fill="#F9FAFB" rx="8" />
+        
+        <!-- Table: Routes -->
+        <g transform="translate(30, 30)">
+          <rect width="150" height="100" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2" rx="6" />
+          <rect width="150" height="25" fill="#4F46E5" rx="5" />
+          <text x="75" y="17" fill="#FFFFFF" font-family="Outfit" font-size="12" font-weight="700" text-anchor="middle">ROUTES</text>
+          <text x="10" y="45" font-family="Inter" font-size="11" font-weight="600">id : UUID (PK)</text>
+          <text x="10" y="65" font-family="Inter" font-size="11">route_code : VARCHAR</text>
+          <text x="10" y="85" font-family="Inter" font-size="11">route_name : VARCHAR</text>
+        </g>
+
+        <!-- Table: Route Stops -->
+        <g transform="translate(225, 30)">
+          <rect width="150" height="100" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2" rx="6" />
+          <rect width="150" height="25" fill="#4F46E5" rx="5" />
+          <text x="75" y="17" fill="#FFFFFF" font-family="Outfit" font-size="12" font-weight="700" text-anchor="middle">ROUTE_STOPS</text>
+          <text x="10" y="45" font-family="Inter" font-size="11" font-weight="600">id : UUID (PK)</text>
+          <text x="10" y="65" font-family="Inter" font-size="11">route_id : UUID (FK)</text>
+          <text x="10" y="85" font-family="Inter" font-size="11">stop_id : UUID (FK)</text>
+        </g>
+
+        <!-- Table: Stops -->
+        <g transform="translate(420, 30)">
+          <rect width="150" height="100" fill="#FFFFFF" stroke="#4F46E5" stroke-width="2" rx="6" />
+          <rect width="150" height="25" fill="#4F46E5" rx="5" />
+          <text x="75" y="17" fill="#FFFFFF" font-family="Outfit" font-size="12" font-weight="700" text-anchor="middle">STOPS</text>
+          <text x="10" y="45" font-family="Inter" font-size="11" font-weight="600">id : UUID (PK)</text>
+          <text x="10" y="65" font-family="Inter" font-size="11">stop_name : VARCHAR</text>
+          <text x="10" y="85" font-family="Inter" font-size="11">latitude : NUMERIC</text>
+        </g>
+
+        <!-- Table: Schedules -->
+        <g transform="translate(30, 160)">
+          <rect width="150" height="100" fill="#FFFFFF" stroke="#10B981" stroke-width="2" rx="6" />
+          <rect width="150" height="25" fill="#10B981" rx="5" />
+          <text x="75" y="17" fill="#FFFFFF" font-family="Outfit" font-size="12" font-weight="700" text-anchor="middle">SCHEDULES</text>
+          <text x="10" y="45" font-family="Inter" font-size="11" font-weight="600">id : UUID (PK)</text>
+          <text x="10" y="65" font-family="Inter" font-size="11">route_id : UUID (FK)</text>
+          <text x="10" y="85" font-family="Inter" font-size="11">departure_time : TIME</text>
+        </g>
+
+        <!-- Table: Service Alerts -->
+        <g transform="translate(225, 160)">
+          <rect width="150" height="100" fill="#FFFFFF" stroke="#EF4444" stroke-width="2" rx="6" />
+          <rect width="150" height="25" fill="#EF4444" rx="5" />
+          <text x="75" y="17" fill="#FFFFFF" font-family="Outfit" font-size="12" font-weight="700" text-anchor="middle">SERVICE_ALERTS</text>
+          <text x="10" y="45" font-family="Inter" font-size="11" font-weight="600">id : UUID (PK)</text>
+          <text x="10" y="65" font-family="Inter" font-size="11">route_id : UUID (FK)</text>
+          <text x="10" y="85" font-family="Inter" font-size="11">severity : VARCHAR</text>
+        </g>
+
+        <!-- Table: Profiles -->
+        <g transform="translate(420, 160)">
+          <rect width="150" height="100" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2" rx="6" />
+          <rect width="150" height="25" fill="#F59E0B" rx="5" />
+          <text x="75" y="17" fill="#FFFFFF" font-family="Outfit" font-size="12" font-weight="700" text-anchor="middle">PROFILES</text>
+          <text x="10" y="45" font-family="Inter" font-size="11" font-weight="600">id : UUID (PK)</text>
+          <text x="10" y="65" font-family="Inter" font-size="11">display_name : VARCHAR</text>
+          <text x="10" y="85" font-family="Inter" font-size="11">updated_at : TIMESTAMP</text>
+        </g>
+
+        <!-- Table: Favorite Routes -->
+        <g transform="translate(120, 290)">
+          <rect width="150" height="100" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2" rx="6" />
+          <rect width="150" height="25" fill="#F59E0B" rx="5" />
+          <text x="75" y="17" fill="#FFFFFF" font-family="Outfit" font-size="12" font-weight="700" text-anchor="middle">FAVORITE_ROUTES</text>
+          <text x="10" y="45" font-family="Inter" font-size="11" font-weight="600">id : UUID (PK)</text>
+          <text x="10" y="65" font-family="Inter" font-size="11">user_id : UUID (FK)</text>
+          <text x="10" y="85" font-family="Inter" font-size="11">route_id : UUID (FK)</text>
+        </g>
+
+        <!-- Table: Favorite Stops -->
+        <g transform="translate(320, 290)">
+          <rect width="150" height="100" fill="#FFFFFF" stroke="#F59E0B" stroke-width="2" rx="6" />
+          <rect width="150" height="25" fill="#F59E0B" rx="5" />
+          <text x="75" y="17" fill="#FFFFFF" font-family="Outfit" font-size="12" font-weight="700" text-anchor="middle">FAVORITE_STOPS</text>
+          <text x="10" y="45" font-family="Inter" font-size="11" font-weight="600">id : UUID (PK)</text>
+          <text x="10" y="65" font-family="Inter" font-size="11">user_id : UUID (FK)</text>
+          <text x="10" y="85" font-family="Inter" font-size="11">stop_id : UUID (FK)</text>
+        </g>
+
+        <!-- Connecting Lines -->
+        <!-- routes to route_stops -->
+        <line x1="180" y1="80" x2="225" y2="80" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="3,3" />
+        <!-- stops to route_stops -->
+        <line x1="420" y1="80" x2="375" y2="80" stroke="#9CA3AF" stroke-width="1.5" stroke-dasharray="3,3" />
+        <!-- routes to schedules -->
+        <line x1="105" y1="130" x2="105" y2="160" stroke="#9CA3AF" stroke-width="1.5" />
+        <!-- routes to service_alerts -->
+        <line x1="150" y1="130" x2="230" y2="170" stroke="#9CA3AF" stroke-width="1.5" />
+        <!-- profiles to favorite_routes -->
+        <line x1="495" y1="260" x2="270" y2="310" stroke="#9CA3AF" stroke-width="1.5" />
+        <!-- profiles to favorite_stops -->
+        <line x1="495" y1="260" x2="395" y2="290" stroke="#9CA3AF" stroke-width="1.5" />
+      </svg>
+    </div>
+
+    <h2>4. Key Configuration Manifests</h2>
+    <h3>App Config Dynamic Module (`app.config.js`)</h3>
+    <pre><code>module.exports = ({ config }) => {
+  const baseConfig = config || {};
+  const apiKey = process.env.GOOGLE_MAPS_API_KEY || process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY || "";
+
+  return {
+    ...baseConfig,
+    android: {
+      ...baseConfig.android,
+      config: {
+        ...baseConfig.android?.config,
+        googleMaps: {
+          apiKey: apiKey
+        }
+      }
+    },
+    plugins: [
+      ...(baseConfig.plugins || []),
+      [
+        "./plugins/react-native-maps-plugin.js",
+        {
+          "androidGoogleMapsApiKey": apiKey
+        }
+      ]
+    ]
+  };
+};</code></pre>
+
+    <h3>Local Expo Config Plugin (`plugins/react-native-maps-plugin.js`)</h3>
+    <pre><code>module.exports = function withReactNativeMaps(config, props) {
+  const apiKey = props?.androidGoogleMapsApiKey;
+  if (apiKey) {
+    if (!config.android) config.android = {};
+    if (!config.android.config) config.android.config = {};
+    if (!config.android.config.googleMaps) config.android.config.googleMaps = {};
+    config.android.config.googleMaps.apiKey = apiKey;
+  }
+  return config;
+};</code></pre>
+
+    <footer>
+      <p>YatraTrack Development Team © 2026 • All Rights Reserved. Proprietary transit client build. Printed via web engine.</p>
+    </footer>
+  </div>
+
+</body>
+</html>

@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>YatraTrack Codebase Navigator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-dark: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-card-hover: #F1F5F9;
+      --border-color: #E2E8F0;
+      --border-hover: #CBD5E1;
+      --text-main: #0F172A;
+      --text-muted: #475569;
+      --accent-indigo: #4F46E5;
+      --accent-emerald: #059669;
+      --accent-rose: #E11D48;
+      --accent-amber: #D97706;
+      --font-title: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+      --font-mono: 'Fira Code', monospace;
+      --glow-indigo: rgba(79, 70, 229, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text-main);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      line-height: 1.6;
+      padding: 40px 20px;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 36px 40px;
+      margin-bottom: 36px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .header-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 6px 14px;
+      background: #EEF2FF;
+      border: 1px solid #A5B4FC;
+      color: var(--accent-indigo);
+      border-radius: 50px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: var(--font-title);
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      margin-bottom: 12px;
+      color: var(--text-main);
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 16px;
+      max-width: 750px;
+      margin-bottom: 24px;
+    }
+
+    /* Controls & Filter Bar */
+    .controls {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 280px;
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 20px;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      font-size: 15px;
+      transition: all 0.25s ease;
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: var(--accent-indigo);
+      box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.1);
+    }
+
+    .filter-btn {
+      background: #FFFFFF;
+      border: 1px solid var(--border-color);
+      padding: 12px 20px;
+      border-radius: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-weight: 500;
+      font-size: 14px;
+      transition: all 0.25s ease;
+    }
+
+    .filter-btn:hover, .filter-btn.active {
+      border-color: var(--accent-indigo);
+      color: var(--accent-indigo);
+      background: #EEF2FF;
+    }
+
+    /* Explorer Cards Grid */
+    .explorer-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    .dir-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 24px;
+      transition: all 0.25s ease;
+      position: relative;
+      cursor: pointer;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+
+    .dir-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--accent-indigo);
+      opacity: 0.7;
+      transition: all 0.3s ease;
+    }
+
+    .dir-card.app-route::before { background: var(--accent-indigo); }
+    .dir-card.src-core::before { background: var(--accent-emerald); }
+    .dir-card.database::before { background: var(--accent-amber); }
+    .dir-card.config::before { background: var(--accent-rose); }
+
+    .dir-card:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-hover);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 16px -4px rgba(0, 0, 0, 0.08);
+    }
+
+    .dir-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .dir-title-wrapper {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .folder-icon {
+      font-size: 24px;
+    }
+
+    .dir-path {
+      font-family: var(--font-mono);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .dir-category {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .app-route .dir-category { background: rgba(129, 140, 248, 0.15); color: var(--accent-indigo); }
+    .src-core .dir-category { background: rgba(52, 211, 153, 0.15); color: var(--accent-emerald); }
+    .database .dir-category { background: rgba(251, 191, 36, 0.15); color: var(--accent-amber); }
+    .config .dir-category { background: rgba(244, 63, 94, 0.15); color: var(--accent-rose); }
+
+    .dir-desc {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+
+    /* Expanding Details Drawer */
+    .dir-details {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      border-top: 1px solid transparent;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .dir-card.expanded .dir-details {
+      max-height: 1200px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      padding-top: 20px;
+      margin-top: 20px;
+    }
+
+    .details-section {
+      margin-bottom: 18px;
+    }
+
+    .details-section:last-child {
+      margin-bottom: 0;
+    }
+
+    .section-title {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .file-tag-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .file-tag {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 4px 10px;
+      border-radius: 6px;
+      color: #e2e8f0;
+      transition: all 0.2s ease;
+    }
+
+    .file-tag:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .tech-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tech-badge {
+      font-size: 12px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.04);
+      color: #94a3b8;
+      border: 1px solid rgba(255, 255, 255, 0.06);
+      padding: 3px 8px;
+      border-radius: 4px;
+    }
+
+    .detailed-bullets {
+      list-style-type: none;
+    }
+
+    .detailed-bullets li {
+      position: relative;
+      padding-left: 18px;
+      margin-bottom: 8px;
+      font-size: 14px;
+      color: #cbd5e1;
+    }
+
+    .detailed-bullets li::before {
+      content: '✦';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--accent-indigo);
+      font-size: 10px;
+    }
+
+    .app-route .detailed-bullets li::before { color: var(--accent-indigo); }
+    .src-core .detailed-bullets li::before { color: var(--accent-emerald); }
+    .database .detailed-bullets li::before { color: var(--accent-amber); }
+    .config .detailed-bullets li::before { color: var(--accent-rose); }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 60px;
+      color: var(--text-muted);
+      font-size: 14px;
+      border-top: 1px solid var(--border-color);
+      padding-top: 30px;
+    }
+
+    @media (max-width: 600px) {
+      body { padding: 20px 10px; }
+      header { padding: 20px; }
+      h1 { font-size: 32px; }
+      .dir-path { font-size: 15px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <div class="header-content">
+      <span class="badge">Architecture Overview</span>
+      <h1>YatraTrack Passenger App</h1>
+      <p class="subtitle">An interactive structural navigator detailing every workspace directory, technology choices, and source code components of the passenger mobile platform.</p>
+      
+      <div class="controls">
+        <input type="text" id="search" class="search-input" placeholder="Search directory name or keyword...">
+        <button class="filter-btn active" onclick="filterCategory('all', this)">All</button>
+        <button class="filter-btn" onclick="filterCategory('app-route', this)">Navigation & Views</button>
+        <button class="filter-btn" onclick="filterCategory('src-core', this)">Core Logic (src)</button>
+        <button class="filter-btn" onclick="filterCategory('database', this)">Database (Supabase)</button>
+        <button class="filter-btn" onclick="filterCategory('config', this)">Configs & Tooling</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="explorer-grid" id="grid">
+
+    <!-- app/ -->
+    <div class="dir-card app-route" data-categories="app-route">
+      <div class="dir-header">
+        <div class="dir-title-wrapper">
+          <span class="folder-icon">📁</span>
+          <span class="dir-path">app/</span>
+        </div>
+        <span class="dir-category">Navigation & Views</span>
+      </div>
+      <p class="dir-desc">The routing shell built with Expo Router. This directory matches file paths directly to view screens, establishing the mobile app's screen registry.</p>
+      
+      <div class="dir-details">
+        <div class="details-section">
+          <div class="section-title">📂 Key Subdirectories & Files</div>
+          <div class="file-tag-list">
+            <span class="file-tag">app/(tabs)/</span>
+            <span class="file-tag">app/bus/[id].tsx</span>
+            <span class="file-tag">app/route/[id].tsx</span>
+            <span class="file-tag">app/alerts.tsx</span>
+            <span class="file-tag">app/timetable.tsx</span>
+            <span class="file-tag">app/auth.tsx</span>
+            <span class="file-tag">app/_layout.tsx</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">🛠️ Technology & Design</div>
+          <div class="tech-badges">
+            <span class="tech-badge">Expo Router v6</span>
+            <span class="tech-badge">File-Based Bottom Navigation</span>
+            <span class="tech-badge">Native Screens Wrapper</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">📋 Detailed Breakdown</div>
+          <ul class="detailed-bullets">
+            <li><strong>(tabs)/ :</strong> Manages the central three tabs: Home dashboard, Saved routes/stops, and user Profile settings.</li>
+            <li><strong>bus/[id].tsx :</strong> Coordinates map pins, telemetry speeds, and the ETA status board.</li>
+            <li><strong>_layout.tsx :</strong> The entry provider defining global fonts, initialization barriers, and theme providers.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- src/services/ -->
+    <div class="dir-card src-core" data-categories="src-core">
+      <div class="dir-header">
+        <div class="dir-title-wrapper">
+          <span class="folder-icon">📁</span>
+          <span class="dir-path">src/services/</span>
+        </div>
+        <span class="dir-category">Core Logic</span>
+      </div>
+      <p class="dir-desc">Houses API communication files and data adapters. Acts as the data broker between the UI screens and the local storage cache or remote Supabase instance.</p>
+      
+      <div class="dir-details">
+        <div class="details-section">
+          <div class="section-title">📂 Key Subdirectories & Files</div>
+          <div class="file-tag-list">
+            <span class="file-tag">catalogService.ts</span>
+            <span class="file-tag">scheduleService.ts</span>
+            <span class="file-tag">favoritesService.ts</span>
+            <span class="file-tag">liveTrackingService.ts</span>
+            <span class="file-tag">progressService.ts</span>
+            <span class="file-tag">timetableCache.ts</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">🛠️ Technology & Design</div>
+          <div class="tech-badges">
+            <span class="tech-badge">Supabase JS Client</span>
+            <span class="tech-badge">AsyncStorage Cache</span>
+            <span class="tech-badge">Versioned Storage Keys</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">📋 Detailed Breakdown</div>
+          <ul class="detailed-bullets">
+            <li><strong>liveTrackingService.ts :</strong> Manages real-time PostgreSQL subscriptions to ingest stream data for moving buses.</li>
+            <li><strong>timetableCache.ts :</strong> Offline-first storage provider. Validates database structures to ensure the client displays offline records safely.</li>
+            <li><strong>catalogService.ts :</strong> Handles structured lookups for bus stops, bus lines, and operator connections.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- src/hooks/ -->
+    <div class="dir-card src-core" data-categories="src-core">
+      <div class="dir-header">
+        <div class="dir-title-wrapper">
+          <span class="folder-icon">📁</span>
+          <span class="dir-path">src/hooks/</span>
+        </div>
+        <span class="dir-category">Core Logic</span>
+      </div>
+      <p class="dir-desc">Houses customized React hooks that bind view state to asynchronous database listeners. Manages app state focus, connection states, and data staleness thresholds.</p>
+      
+      <div class="dir-details">
+        <div class="details-section">
+          <div class="section-title">📂 Key Subdirectories & Files</div>
+          <div class="file-tag-list">
+            <span class="file-tag">useBusLiveLocation.ts</span>
+            <span class="file-tag">useBusProgress.ts</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">🛠️ Technology & Design</div>
+          <div class="tech-badges">
+            <span class="tech-badge">React Hooks API</span>
+            <span class="tech-badge">Real-time Subscriptions</span>
+            <span class="tech-badge">Staleness Timeouts</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">📋 Detailed Breakdown</div>
+          <ul class="detailed-bullets">
+            <li><strong>useBusLiveLocation.ts :</strong> Manages connection states and calculates data age (Live &lt; 30s, Stale &gt; 30s).</li>
+            <li><strong>useBusProgress.ts :</strong> Synchronizes ETA timelines. Listens for predictions, validating incoming payloads on foreground refocus events.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- src/components/ -->
+    <div class="dir-card src-core" data-categories="src-core">
+      <div class="dir-header">
+        <div class="dir-title-wrapper">
+          <span class="folder-icon">📁</span>
+          <span class="dir-path">src/components/</span>
+        </div>
+        <span class="dir-category">Core Logic</span>
+      </div>
+      <p class="dir-desc">Complex visual modules that display interactive content, such as maps and custom schedule lists, isolated from root router layouts.</p>
+      
+      <div class="dir-details">
+        <div class="details-section">
+          <div class="section-title">📂 Key Subdirectories & Files</div>
+          <div class="file-tag-list">
+            <span class="file-tag">maps/RouteMap.tsx</span>
+            <span class="file-tag">schedules/BusScheduleList.tsx</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">🛠️ Technology & Design</div>
+          <div class="tech-badges">
+            <span class="tech-badge">React Native Maps (Google Provider)</span>
+            <span class="tech-badge">Bounds Fitting Layouts</span>
+            <span class="tech-badge">AM/PM Time Formatters</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">📋 Detailed Breakdown</div>
+          <ul class="detailed-bullets">
+            <li><strong>maps/RouteMap.tsx :</strong> Coordinates map layout, centers markers, handles bounds fitting, and overlays custom pins for route stops.</li>
+            <li><strong>schedules/BusScheduleList.tsx :</strong> Maps complex arrival configurations, offset days, and week filter tabs without external heavy libraries.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- supabase/ -->
+    <div class="dir-card database" data-categories="database">
+      <div class="dir-header">
+        <div class="dir-title-wrapper">
+          <span class="folder-icon">📁</span>
+          <span class="dir-path">supabase/</span>
+        </div>
+        <span class="dir-category">Database</span>
+      </div>
+      <p class="dir-desc">Maintains version-controlled records of the database schema. Tracks tables, RLS security configurations, indices, functions, and initial seed templates.</p>
+      
+      <div class="dir-details">
+        <div class="details-section">
+          <div class="section-title">📂 Key Subdirectories & Files</div>
+          <div class="file-tag-list">
+            <span class="file-tag">supabase/migrations/</span>
+            <span class="file-tag">supabase/seed.sql</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">🛠️ Technology & Design</div>
+          <div class="tech-badges">
+            <span class="tech-badge">PostgreSQL</span>
+            <span class="tech-badge">Row Level Security (RLS)</span>
+            <span class="tech-badge">Supabase Migrations Engine</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">📋 Detailed Breakdown</div>
+          <ul class="detailed-bullets">
+            <li><strong>migrations/ :</strong> SQL scripts executed chronologically to set up profiles, catalogs, schedules, alerts, live locations, and ETAs.</li>
+            <li><strong>seed.sql :</strong> Populates routes, stops, and asignments to prepare the database for testing immediately.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- components/ -->
+    <div class="dir-card app-route" data-categories="app-route">
+      <div class="dir-header">
+        <div class="dir-title-wrapper">
+          <span class="folder-icon">📁</span>
+          <span class="dir-path">components/</span>
+        </div>
+        <span class="dir-category">Navigation & Views</span>
+      </div>
+      <p class="dir-desc">Base-level components directly referenced by root routes, including route stop timelines and basic text controls.</p>
+      
+      <div class="dir-details">
+        <div class="details-section">
+          <div class="section-title">📂 Key Subdirectories & Files</div>
+          <div class="file-tag-list">
+            <span class="file-tag">RouteStopsTimeline.tsx</span>
+            <span class="file-tag">themed-text.tsx</span>
+            <span class="file-tag">home/HomeHeader.tsx</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">🛠️ Technology & Design</div>
+          <div class="tech-badges">
+            <span class="tech-badge">React Native Layouts</span>
+            <span class="tech-badge">Themed Color Hook</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">📋 Detailed Breakdown</div>
+          <ul class="detailed-bullets">
+            <li><strong>RouteStopsTimeline.tsx :</strong> Implements timeline visuals, completed stop markers, and interactive bookmark buttons.</li>
+            <li><strong>themed-text.tsx :</strong> A standard text wrapper ensuring color alignment with system dark/light mode switches.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- src/context/ -->
+    <div class="dir-card src-core" data-categories="src-core">
+      <div class="dir-header">
+        <div class="dir-title-wrapper">
+          <span class="folder-icon">📁</span>
+          <span class="dir-path">src/context/</span>
+        </div>
+        <span class="dir-category">Core Logic</span>
+      </div>
+      <p class="dir-desc">Manages global state systems. Ensures credentials and login states are shared securely across pages.</p>
+      
+      <div class="dir-details">
+        <div class="details-section">
+          <div class="section-title">📂 Key Subdirectories & Files</div>
+          <div class="file-tag-list">
+            <span class="file-tag">AuthContext.tsx</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">🛠️ Technology & Design</div>
+          <div class="tech-badges">
+            <span class="tech-badge">React Context API</span>
+            <span class="tech-badge">Supabase Auth Handlers</span>
+            <span class="tech-badge">Admin Validation Interceptors</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">📋 Detailed Breakdown</div>
+          <ul class="detailed-bullets">
+            <li><strong>AuthContext.tsx :</strong> Authenticates passengers, rejects active admin roles from entering passenger screens, and handles guest logins.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- plugins/ -->
+    <div class="dir-card config" data-categories="config">
+      <div class="dir-header">
+        <div class="dir-title-wrapper">
+          <span class="folder-icon">📁</span>
+          <span class="dir-path">plugins/</span>
+        </div>
+        <span class="dir-category">Configs & Tooling</span>
+      </div>
+      <p class="dir-desc">Contains React Native configuration plugins designed to configure native Android dependencies dynamically during compilation.</p>
+      
+      <div class="dir-details">
+        <div class="details-section">
+          <div class="section-title">📂 Key Subdirectories & Files</div>
+          <div class="file-tag-list">
+            <span class="file-tag">react-native-maps-plugin.js</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">🛠️ Technology & Design</div>
+          <div class="tech-badges">
+            <span class="tech-badge">Expo Config Plugins</span>
+            <span class="tech-badge">EAS Native Modifiers</span>
+          </div>
+        </div>
+        <div class="details-section">
+          <div class="section-title">📋 Detailed Breakdown</div>
+          <ul class="detailed-bullets">
+            <li><strong>react-native-maps-plugin.js :</strong> Injects the Android Google Maps API Key directly into native properties at build time.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <p>YatraTrack Codebase Structure • Generated for Passenger App</p>
+  </footer>
+</div>
+
+<script>
+  // Simple search filter
+  const searchInput = document.getElementById('search');
+  const cards = document.querySelectorAll('.dir-card');
+
+  searchInput.addEventListener('input', () => {
+    const filter = searchInput.value.toLowerCase();
+    cards.forEach(card => {
+      const text = card.textContent.toLowerCase();
+      if (text.includes(filter)) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  });
+
+  // Category filter buttons
+  function filterCategory(category, button) {
+    // Toggle active state
+    document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+    button.classList.add('active');
+
+    // Show/hide cards
+    cards.forEach(card => {
+      if (category === 'all' || card.getAttribute('data-categories') === category) {
+        card.style.display = 'block';
+      } else {
+        card.style.display = 'none';
+      }
+    });
+  }
+
+  // Card click expansion toggle
+  cards.forEach(card => {
+    card.addEventListener('click', (e) => {
+      // Don't toggle if user clicks on specific file tags or inner links
+      if (e.target.classList.contains('file-tag')) return;
+      card.classList.toggle('expanded');
+    });
+  });
+</script>
+</body>
+</html>
